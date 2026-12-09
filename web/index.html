@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#74384a">
+  <title>纸序 · Word 排版工作台</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="scope.css">
+  <script src="scope-editor.js" defer></script>
+  <script src="styles-editor.js?v=3" defer></script>
+  <script src="heading-review.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
+</head>
+<body>
+  <header class="app-header"><div class="header-wrap">
+    <div class="brand"><img src="favicon.svg" width="35" height="35" alt=""><span class="brand-name">纸序</span><span class="brand-divider"></span><span class="brand-product">Word 排版工具</span></div>
+    <div class="header-actions"><span class="local-status"><span></span>本机处理</span><button id="updateSettingsButton" class="quiet-button" type="button">更新设置</button><button id="helpButton" class="quiet-button help-button" type="button"><i data-icon="book"></i>使用指南</button></div>
+  </div></header>
+  <main class="layout">
+    <section class="hero" aria-labelledby="appTitle">
+      <div class="hero-copy"><h1 id="appTitle">文档排版工作台</h1><p>分别设置多级标题、图表题注和图表样式，整理整份 Word 文档。</p></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-grid"></div><div class="sheet-back"></div><div class="sheet-mid"></div>
+        <div class="art-sheet"><div class="art-topline"><b></b><b></b></div><div class="art-type">Aa<span></span></div><div class="art-rule"></div>
+          <div class="art-columns"><div class="art-lines"><b></b><b></b><b></b><b></b></div><div class="art-table"></div></div>
+        </div><div class="art-ruler"></div>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel controls" aria-labelledby="settingsTitle">
+        <div class="panel-heading"><div class="panel-title"><i data-icon="sliders"></i><h2 id="settingsTitle">排版设置</h2></div><button type="button" class="quiet-button small-button" id="resetButton"><i data-icon="reset"></i>重置设置</button></div>
+        <div class="form-content">
+          <div class="field-heading"><h3>源文档</h3><button type="button" class="text-button" id="sampleButton">试用示例<i data-icon="arrow-up-right"></i></button></div>
+          <input type="file" id="fileInput" class="sr-only" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" tabindex="-1">
+          <button type="button" id="uploadZone" class="upload-zone" aria-label="选择或拖入 Word 文档">
+            <span class="upload-icon"><i data-icon="file-up"></i></span><span class="upload-copy"><strong>点击选择<span class="upload-neutral">，或拖入 Word 文档</span></strong><small>.docx 格式，单个文件最大 64 MB</small></span>
+          </button>
+          <div id="fileCard" class="loaded-file" hidden><span class="upload-icon"><i data-icon="file-check"></i></span><div class="file-info"><strong id="fileName"></strong><small id="fileStats"></small></div><div class="file-actions"><button type="button" class="icon-button" id="replaceButton" title="更换文档" aria-label="更换文档"><i data-icon="swap"></i></button><button type="button" class="icon-button" id="removeButton" title="移除文档" aria-label="移除文档"><i data-icon="x"></i></button></div></div>
+          <p class="feedback" id="feedback" aria-live="polite" hidden></p>
+          <div class="field-heading template-heading"><h3 id="templatesLabel">排版模板</h3></div>
+          <div id="templates" class="templates" role="radiogroup" aria-labelledby="templatesLabel">
+            <button type="button" class="template selected" role="radio" aria-checked="true" data-preset="official"><span class="template-icon"><i data-icon="landmark"></i></span><strong>公文</strong><i class="selected-check" data-icon="circle-check"></i></button>
+            <button type="button" class="template" role="radio" aria-checked="false" data-preset="bid" tabindex="-1"><span class="template-icon"><i data-icon="briefcase"></i></span><strong>投标文件</strong><i class="selected-check" data-icon="circle-check"></i></button>
+            <button type="button" class="template" role="radio" aria-checked="false" data-preset="report" tabindex="-1"><span class="template-icon"><i data-icon="chart"></i></span><strong>报告</strong><i class="selected-check" data-icon="circle-check"></i></button>
+          </div>
+          <section class="scope-box" aria-labelledby="scopeTitle">
+            <div class="scope-top"><h3 id="scopeTitle">处理范围</h3><span id="scopeStatus" aria-live="polite"></span></div>
+            <div class="scope-actions" aria-label="快捷选择处理范围">
+              <button type="button" data-scope-mode="all" aria-pressed="true">整份文档</button>
+              <button type="button" data-scope-mode="tables" aria-pressed="false">只改表格</button>
+              <button type="button" data-scope-mode="body" aria-pressed="false">只改正文</button>
+              <button type="button" id="scopeCustomize" aria-expanded="false" aria-controls="scopeChoices">自选项目</button>
+            </div>
+            <div id="scopeChoices" class="scope-choices" aria-label="纳入导出的项目" hidden></div>
+          </section>
+          <div class="settings-tabs" role="tablist" aria-label="排版样式分类">
+            <button type="button" role="tab" id="tabHeadings" aria-controls="headingSettings" aria-selected="true">各级标题</button>
+            <button type="button" role="tab" id="tabText" aria-controls="textSettings" aria-selected="false" tabindex="-1">正文与页面</button>
+            <button type="button" role="tab" id="tabCaptions" aria-controls="captionSettings" aria-selected="false" tabindex="-1">图名与表名</button>
+            <button type="button" role="tab" id="tabTables" aria-controls="tableSettings" aria-selected="false" tabindex="-1">表格样式</button>
+            <button type="button" role="tab" id="tabImages" aria-controls="imageSettings" aria-selected="false" tabindex="-1">图片样式</button>
+          </div>
+          <div id="headingSettings" class="editor-panel" role="tabpanel" aria-labelledby="tabHeadings">
+            <div class="numbering-row"><label for="headingNumbering">标题编号</label><select id="headingNumbering">
+              <option value="preserve">保留原编号，仅识别层级</option>
+              <option value="chinese">公文编号 · 一、（一）1.</option>
+              <option value="decimal">多级数字 · 1 / 1.1 / 1.1.1</option></select></div>
+            <div id="headingLetterFields" class="letter-fields" hidden>
+              <label>字母编号层级<select id="headingLetterLevel"><option value="">不使用字母</option></select></label>
+              <label id="headingLetterFormatField" hidden>字母格式<select id="headingLetterFormat">
+                <option value="lowerDot">a.　b.　c.</option><option value="upperDot">A.　B.　C.</option>
+                <option value="lowerParen">a）　b）　c）</option><option value="upperParen">A）　B）　C）</option>
+                <option value="lowerWrapped">（a）　（b）　（c）</option><option value="upperWrapped">（A）　（B）　（C）</option>
+                <option value="lowerPlain">a　b　c</option><option value="upperPlain">A　B　C</option>
+              </select></label>
+            </div>
+            <details id="headingReview" class="heading-review" hidden>
+              <summary><strong>核对识别结果</strong><span id="headingReviewSummary"></span></summary>
+              <div class="outline-review-content">
+                <div class="manual-heading-action"><span>无编号的疑似标题可在下方指定层级。</span><button type="button" id="pickBodyHeading" class="text-button">从正文补选标题</button></div>
+                <p id="headingReviewNotice" class="outline-notice"></p>
+                <label id="reviewFilterLabel" class="outline-filter"><input type="checkbox" id="reviewFilter">仅看待核对项</label>
+                <ol id="headingReviewList" class="outline-list" aria-label="按原文顺序排列的候选标题"></ol>
+                <div class="outline-paging" id="reviewPaging" hidden><button type="button" id="reviewPrev">上一页</button><span id="reviewPage"></span><button type="button" id="reviewNext">下一页</button></div>
+              </div>
+            </details>
+            <div class="object-select"><label for="headingLevel">编辑层级</label><select id="headingLevel"></select></div>
+            <div class="field-grid" id="headingFields"></div>
+            <div class="type-specimen"><span>样式示例</span><p id="headingSpecimen"></p></div>
+          </div>
+          <div id="textSettings" class="editor-panel" role="tabpanel" aria-labelledby="tabText" hidden>
+            <div class="field-grid">
+              <label>正文字体<select id="bodyFont"></select></label><label>正文字号<select id="fontSize"></select></label>
+              <label>段落行距<select id="lineSpacing"></select></label><label>首行缩进<select id="firstLineIndent"></select></label>
+              <label>文字颜色<select id="normalizeColor"></select></label>
+            </div>
+            <label class="switch-row bottom-switch"><span><strong>应用模板页边距</strong><small id="marginHint"></small></span><input type="checkbox" id="adjustMargins" role="switch" checked><span class="switch-track" aria-hidden="true"></span></label>
+          </div>
+          <div id="captionSettings" class="editor-panel" role="tabpanel" aria-labelledby="tabCaptions" hidden>
+            <div class="object-select"><label for="captionRole">编辑题注</label><select id="captionRole"><option value="figureCaption">图名</option><option value="tableCaption">表名</option></select></div>
+            <div class="field-grid" id="captionFields"></div>
+            <div class="caption-placement"><label for="captionPosition">题注位置</label><select id="captionPosition"></select></div>
+            <label class="switch-row bottom-switch"><span><strong id="addCaptionLabel">为缺少图名的图片补编号</strong><small>插入可在 Word 中编辑的编号，名称可随后填写。</small></span><input type="checkbox" id="addCaption" role="switch"><span class="switch-track" aria-hidden="true"></span></label>
+          </div>
+          <div id="tableSettings" class="editor-panel" role="tabpanel" aria-labelledby="tabTables" hidden>
+            <label class="switch-row top-switch"><span><strong>调整表格样式</strong></span><input type="checkbox" id="adjustTables" role="switch" checked><span class="switch-track" aria-hidden="true"></span></label>
+            <fieldset id="tableControls"><legend class="sr-only">表格样式选项</legend>
+              <div id="tableModes" class="table-modes"></div><div id="tableFields" class="field-grid"></div>
+              <div class="check-pair"><label><input type="checkbox" id="tableHeader">首行作为表头</label><label><input type="checkbox" id="tableRepeat">跨页重复表头</label></div>
+            </fieldset>
+          </div>
+          <div id="imageSettings" class="editor-panel" role="tabpanel" aria-labelledby="tabImages" hidden>
+            <label class="switch-row top-switch"><span><strong>调整嵌入式图片</strong><small>按比例调整图片宽度。只含图片的段落可单独对齐。</small></span><input type="checkbox" id="adjustImages" role="switch" checked><span class="switch-track" aria-hidden="true"></span></label>
+            <fieldset id="imageControls"><legend class="sr-only">图片样式选项</legend><div id="imageFields" class="field-grid"></div></fieldset>
+          </div>
+          <div id="rulesError" class="rules-error" role="alert" hidden>样式设置读取失败。<button type="button" id="retryRules">重新加载</button></div>
+        </div>
+        <div class="export-area"><button type="button" class="primary-button" id="downloadButton"><i data-icon="download"></i><span>导出排版文档</span></button><small><i data-icon="copy"></i>另存为新的 .docx 文件</small></div>
+      </section>
+      <section class="panel preview-panel" aria-labelledby="previewTitle">
+        <div class="panel-heading"><div class="panel-title"><i data-icon="layout"></i><h2 id="previewTitle">版式预览</h2></div><span class="preview-kind" id="previewKind">模板示例</span></div>
+        <div class="preview-stage" id="previewStage" tabindex="0" aria-label="文档预览，可滚动查看"><div class="paper-holder" id="paperHolder"><article class="paper" id="paper" lang="zh-CN"></article></div></div>
+        <div class="preview-toolbar"><span class="preview-status" id="previewStatus"><i data-icon="file"></i><span>公文模板</span></span><div class="zoom-controls"><button type="button" class="icon-button" id="zoomOut" title="缩小预览" aria-label="缩小预览"><i data-icon="minus"></i></button><button type="button" id="zoomReset" title="恢复适应宽度" aria-label="恢复适应宽度">100%</button><button type="button" class="icon-button" id="zoomIn" title="放大预览" aria-label="放大预览"><i data-icon="plus"></i></button></div></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="bodyHeadingDialog" aria-labelledby="bodyPickerTitle">
+    <div class="dialog-head"><h2 id="bodyPickerTitle">从正文补选标题</h2><button type="button" id="closeBodyPicker" class="icon-button" aria-label="关闭正文选择器">×</button></div>
+    <div class="body-picker">
+      <label>搜索原文段落<input type="search" id="bodyPickerSearch" placeholder="输入段落中的几个字"></label>
+      <span id="bodyPickerCount" aria-live="polite"></span>
+      <div id="bodyPickerRows" role="group" aria-label="选择段落"></div>
+      <div class="outline-paging" id="bodyPickerPages"><button type="button" id="bodyPickerPrev">上一页</button><span id="bodyPickerPage"></span><button type="button" id="bodyPickerNext">下一页</button></div>
+      <label>指定为<select id="bodyPickerLevel"></select></label>
+      <p id="bodyPickerScope" hidden>导出这项修改时，请在处理范围中勾选「各级标题及编号」。</p>
+      <button type="button" class="primary-button" id="bodyPickerApply">加入标题</button>
+    </div>
+  </dialog>
+  <dialog id="helpDialog" aria-labelledby="helpTitle"><div class="dialog-head"><h2 id="helpTitle">使用指南</h2><button type="button" id="closeHelp" class="icon-button" aria-label="关闭指南"><i data-icon="x"></i></button></div><ol class="help-list">
+    <li><strong>导入 Word 文档</strong><p>选择或拖入一个 .docx 文件，也可以使用示例体验排版。旧版 .doc 文件可先在 Word 中另存为 .docx。</p></li>
+    <li><strong>匹配并整理标题</strong><p>在“各级标题”中展开“核对识别结果”，可以把单段调整到一至九级标题或改作正文。原稿中的 A.、a）、（a）及 a b c 等字母编号都可以保留。选择公文编号或多级数字后，还可以指定其中一级使用字母，设置大小写及括号等格式。</p></li>
+    <li><strong>选择模板并微调</strong><p>从公文、投标文件、报告中选择一种起始样式，分别设置主标题和一至九级标题、图名与表名的位置和文字样式、表格边框及图片宽度。公文示例中的抬头和文号仅作展示，导出文档以原文内容为准。</p></li>
+    <li><strong>导出整理后的文档</strong><p>点击“导出排版文档”保存副本。预览展示部分内容的版式示意，实际分页和浮动图片位置请在 Word 中查看。</p></li>
+  </ol><div class="help-local"><span class="status-dot"></span>文档在本机处理</div></dialog>
+</body>
+</html>
